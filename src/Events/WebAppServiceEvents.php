@@ -93,7 +93,7 @@ class WebAppServiceEvents extends EventSubscriber implements EventSubscriberInte
                 $force = true;
             }
 
-            Cookie::set($cookie_name, Request::getQuery($cookie_name), App::getConfig('webapp.locale.cookie.duration', 43200));
+            Cookie::set($cookie_name, Request::getQuery($cookie_name), App::getConfig('webapp.locale.cookie.duration', 43200), App::getConfig('webapp.locale.cookie.path', '/'), App::getConfig('webapp.locale.cookie.domain', ''), App::getConfig('webapp.locale.cookie.secure', true), App::getConfig('webapp.locale.cookie.httponly', true), App::getConfig('webapp.locale.cookie.samesite', 'Lax'));
             $this->translate->setLocale(Request::getQuery($cookie_name));
 
         } else if ($this->getLocaleFromUrl()) { // If exists in URL
@@ -104,7 +104,7 @@ class WebAppServiceEvents extends EventSubscriber implements EventSubscriberInte
 
                 $force = true;
 
-                Cookie::set($cookie_name, $locale, App::getConfig('webapp.locale.cookie.duration', 43200));
+                Cookie::set($cookie_name, $locale, App::getConfig('webapp.locale.cookie.duration', 43200), App::getConfig('webapp.locale.cookie.path', '/'), App::getConfig('webapp.locale.cookie.domain', ''), App::getConfig('webapp.locale.cookie.secure', true), App::getConfig('webapp.locale.cookie.httponly', true), App::getConfig('webapp.locale.cookie.samesite', 'Lax'));
             }
 
             $this->translate->setLocale($locale);
@@ -115,7 +115,7 @@ class WebAppServiceEvents extends EventSubscriber implements EventSubscriberInte
             $this->translate->setLocale(Cookie::get($cookie_name));
 
         } else { // Use default locale
-            Cookie::set($cookie_name, $this->translate->getLocale(), App::getConfig('webapp.locale.cookie.duration', 43200));
+            Cookie::set($cookie_name, $this->translate->getLocale(), App::getConfig('webapp.locale.cookie.duration', 43200), App::getConfig('webapp.locale.cookie.path', '/'), App::getConfig('webapp.locale.cookie.domain', ''), App::getConfig('webapp.locale.cookie.secure', true), App::getConfig('webapp.locale.cookie.httponly', true), App::getConfig('webapp.locale.cookie.samesite', 'Lax'));
         }
 
         if (App::getConfig('webapp.locale.routes.redirect')) {
