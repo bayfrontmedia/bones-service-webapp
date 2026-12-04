@@ -2,13 +2,14 @@
 
 namespace Bayfront\BonesService\WebApp\Filters;
 
+use Bayfront\ArrayHelpers\Arr;
 use Bayfront\Bones\Abstracts\FilterSubscriber;
 use Bayfront\Bones\Application\Services\Filters\FilterSubscription;
-use Bayfront\Bones\Application\Utilities\App;
 use Bayfront\Bones\Interfaces\FilterSubscriberInterface;
 use Bayfront\BonesService\WebApp\Utilities\VeilData;
 use Bayfront\BonesService\WebApp\WebAppService;
 use Bayfront\Cookies\Cookie;
+use Bayfront\HttpRequest\Request;
 use Bayfront\Translation\Translate;
 use Bayfront\Translation\TranslationException;
 
@@ -17,11 +18,13 @@ class WebAppServiceFilters extends FilterSubscriber implements FilterSubscriberI
 
     protected WebAppService $webAppService;
     protected Translate $translate;
+    private array $config;
 
-    public function __construct(WebAppService $webAppService, Translate $translate)
+    public function __construct(WebAppService $webAppService, Translate $translate, array $config = [])
     {
         $this->webAppService = $webAppService;
         $this->translate = $translate;
+        $this->config = $config;
     }
 
     /**
@@ -49,15 +52,38 @@ class WebAppServiceFilters extends FilterSubscriber implements FilterSubscriberI
     public function addLocaleToRoutes(string $prefix): string
     {
 
-        if (App::getConfig('webapp.locale.enabled') !== true) {
+        if (Arr::get($this->config, 'locale.enabled') !== true) {
             return $prefix;
         }
 
-        $cookie_name = App::getConfig('webapp.locale.cookie.name', 'locale');
+        $cookie_name = Arr::get($this->config, 'locale.cookie.name', 'locale');
 
-        if (App::getConfig('webapp.locale.routes.redirect')
-            && Cookie::has($cookie_name)
-            && in_array(Cookie::get($cookie_name), App::getConfig('webapp.locale.valid', []))) {
+        if (!Arr::get($this->config, 'locale.routes.redirect')) {
+            return $prefix;
+        }
+
+        $valid_locales = Arr::get($this->config, 'locale.valid', []);
+
+        // A valid locale in the URL takes precedence over the cookie, which may not yet be updated
+        $path = trim((string)Request::getRequest('path'), '/');
+        $trimmed_prefix = trim($prefix, '/');
+
+        if ($trimmed_prefix !== '') {
+            if ($path === $trimmed_prefix) {
+                $path = '';
+            } else if (str_starts_with($path, $trimmed_prefix . '/')) {
+                $path = substr($path, strlen($trimmed_prefix) + 1);
+            }
+        }
+
+        $first_segment = explode('/', $path)[0];
+
+        if (in_array($first_segment, $valid_locales)) {
+            return rtrim($prefix, '/') . '/' . $first_segment . '/';
+        }
+
+        if (Cookie::has($cookie_name)
+            && in_array(Cookie::get($cookie_name), $valid_locales)) {
 
             return rtrim($prefix, '/') . '/' . Cookie::get($cookie_name) . '/';
 
@@ -164,9 +190,9 @@ class WebAppServiceFilters extends FilterSubscriber implements FilterSubscriberI
             'webapp' => [
                 'locale' => [
                     'current' => $this->translate->getLocale(),
-                    'valid' => App::getConfig('webapp.locale.valid', [])
+                    'valid' => Arr::get($this->config, 'locale.valid', [])
                 ],
-                'public' => App::getConfig('webapp.public', [])
+                'public' => Arr::get($this->config, 'public', [])
             ]
         ]);
 

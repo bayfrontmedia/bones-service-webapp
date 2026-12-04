@@ -34,10 +34,11 @@ class WebAppService extends Service
      * @param Router $router
      * @param Translate $translate
      * @param Veil $veil
+     * @param array $config
      * @throws WebAppServiceException
      */
 
-    public function __construct(EventService $events, FilterService $filters, Response $response, Router $router, Translate $translate, Veil $veil)
+    public function __construct(EventService $events, FilterService $filters, Response $response, Router $router, Translate $translate, Veil $veil, array $config = [])
     {
         $this->events = $events;
         $this->filters = $filters;
@@ -51,7 +52,7 @@ class WebAppService extends Service
         // Enqueue events
 
         try {
-            $this->events->addSubscriptions(new WebAppServiceEvents($this, $translate));
+            $this->events->addSubscriptions(new WebAppServiceEvents($this, $translate, $config));
         } catch (ServiceException $e) {
             throw new WebAppServiceException('Unable to start WebAppService: ' . $e->getMessage(), $e->getCode(), $e->getPrevious());
         }
@@ -59,7 +60,7 @@ class WebAppService extends Service
         // Enqueue filters
 
         try {
-            $this->filters->addSubscriptions(new WebAppServiceFilters($this, $translate));
+            $this->filters->addSubscriptions(new WebAppServiceFilters($this, $translate, $config));
         } catch (ServiceException $e) {
             throw new WebAppServiceException('Unable to start WebAppService: ' . $e->getMessage(), $e->getCode(), $e->getPrevious());
         }

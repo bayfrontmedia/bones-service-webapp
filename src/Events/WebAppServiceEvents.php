@@ -24,13 +24,15 @@ class WebAppServiceEvents extends EventSubscriber implements EventSubscriberInte
     protected Router $router;
     protected Response $response;
     protected Translate $translate;
+    private array $config;
 
-    public function __construct(WebAppService $webAppService, Translate $translate)
+    public function __construct(WebAppService $webAppService, Translate $translate, array $config = [])
     {
         $this->webAppService = $webAppService;
         $this->router = $webAppService->router;
         $this->response = $webAppService->response;
         $this->translate = $translate;
+        $this->config = $config;
     }
 
     /**
@@ -52,7 +54,7 @@ class WebAppServiceEvents extends EventSubscriber implements EventSubscriberInte
     public function processLocale(): void
     {
 
-        if (App::getConfig('webapp.locale.enabled') !== true) {
+        if (Arr::get($this->config, 'locale.enabled') !== true) {
             return;
         }
 
@@ -62,27 +64,27 @@ class WebAppServiceEvents extends EventSubscriber implements EventSubscriberInte
             $route = [];
         }
 
-        if (Arr::get($route, 'params.' . App::getConfig('webapp.locale.routes.exclude.param', 'locale_exclude'), false)) {
+        if (Arr::get($route, 'params.' . Arr::get($this->config, 'locale.routes.exclude.param', 'locale_exclude'), false)) {
             return;
         }
 
         $request_host = Request::getRequest('host');
         $request_path = Request::getRequest('path');
 
-        foreach (App::getConfig('webapp.locale.routes.exclude.hosts', []) as $host) {
+        foreach (Arr::get($this->config, 'locale.routes.exclude.hosts', []) as $host) {
             if ($request_host == $host) {
                 return;
             }
         }
 
-        foreach (App::getConfig('webapp.locale.routes.exclude.paths', []) as $path) {
+        foreach (Arr::get($this->config, 'locale.routes.exclude.paths', []) as $path) {
             if ($request_path == $path) {
                 return;
             }
         }
 
-        $valid_locales = App::getConfig('webapp.locale.valid', []);
-        $cookie_name = App::getConfig('webapp.locale.cookie.name', 'locale');
+        $valid_locales = Arr::get($this->config, 'locale.valid', []);
+        $cookie_name = Arr::get($this->config, 'locale.cookie.name', 'locale');
 
         $force = false;
 
@@ -91,7 +93,7 @@ class WebAppServiceEvents extends EventSubscriber implements EventSubscriberInte
 
             $force = true; // Redirect to strip the query parameter (the redirected URL no longer contains it)
 
-            Cookie::set($cookie_name, Request::getQuery($cookie_name), App::getConfig('webapp.locale.cookie.duration', 43200), App::getConfig('webapp.locale.cookie.path', '/'), App::getConfig('webapp.locale.cookie.domain', ''), App::getConfig('webapp.locale.cookie.secure', true), App::getConfig('webapp.locale.cookie.httponly', true), App::getConfig('webapp.locale.cookie.samesite', 'Lax'));
+            Cookie::set($cookie_name, Request::getQuery($cookie_name), Arr::get($this->config, 'locale.cookie.duration', 43200), Arr::get($this->config, 'locale.cookie.path', '/'), Arr::get($this->config, 'locale.cookie.domain', ''), Arr::get($this->config, 'locale.cookie.secure', true), Arr::get($this->config, 'locale.cookie.httponly', true), Arr::get($this->config, 'locale.cookie.samesite', 'Lax'));
             $this->translate->setLocale(Request::getQuery($cookie_name));
 
         } else if ($this->getLocaleFromUrl()) { // If exists in URL
@@ -102,7 +104,7 @@ class WebAppServiceEvents extends EventSubscriber implements EventSubscriberInte
 
                 // No forced redirect: the URL is already correct, and redirecting to itself would loop if cookies are rejected
 
-                Cookie::set($cookie_name, $locale, App::getConfig('webapp.locale.cookie.duration', 43200), App::getConfig('webapp.locale.cookie.path', '/'), App::getConfig('webapp.locale.cookie.domain', ''), App::getConfig('webapp.locale.cookie.secure', true), App::getConfig('webapp.locale.cookie.httponly', true), App::getConfig('webapp.locale.cookie.samesite', 'Lax'));
+                Cookie::set($cookie_name, $locale, Arr::get($this->config, 'locale.cookie.duration', 43200), Arr::get($this->config, 'locale.cookie.path', '/'), Arr::get($this->config, 'locale.cookie.domain', ''), Arr::get($this->config, 'locale.cookie.secure', true), Arr::get($this->config, 'locale.cookie.httponly', true), Arr::get($this->config, 'locale.cookie.samesite', 'Lax'));
             }
 
             $this->translate->setLocale($locale);
@@ -113,10 +115,10 @@ class WebAppServiceEvents extends EventSubscriber implements EventSubscriberInte
             $this->translate->setLocale(Cookie::get($cookie_name));
 
         } else { // Use default locale
-            Cookie::set($cookie_name, $this->translate->getLocale(), App::getConfig('webapp.locale.cookie.duration', 43200), App::getConfig('webapp.locale.cookie.path', '/'), App::getConfig('webapp.locale.cookie.domain', ''), App::getConfig('webapp.locale.cookie.secure', true), App::getConfig('webapp.locale.cookie.httponly', true), App::getConfig('webapp.locale.cookie.samesite', 'Lax'));
+            Cookie::set($cookie_name, $this->translate->getLocale(), Arr::get($this->config, 'locale.cookie.duration', 43200), Arr::get($this->config, 'locale.cookie.path', '/'), Arr::get($this->config, 'locale.cookie.domain', ''), Arr::get($this->config, 'locale.cookie.secure', true), Arr::get($this->config, 'locale.cookie.httponly', true), Arr::get($this->config, 'locale.cookie.samesite', 'Lax'));
         }
 
-        if (App::getConfig('webapp.locale.routes.redirect')) {
+        if (Arr::get($this->config, 'locale.routes.redirect')) {
             $this->updateRouteWithLocale($this->translate->getLocale(), $force);
         }
 
@@ -135,7 +137,7 @@ class WebAppServiceEvents extends EventSubscriber implements EventSubscriberInte
         $prefix_diff = $this->getPrefixDiff($request_arr['path']);
         $segments = explode('/', $prefix_diff);
 
-        if (in_array($segments[0], App::getConfig('webapp.locale.valid', []))) { // Valid locale exists in request path
+        if (in_array($segments[0], Arr::get($this->config, 'locale.valid', []))) { // Valid locale exists in request path
             return $segments[0];
         }
 
@@ -185,7 +187,7 @@ class WebAppServiceEvents extends EventSubscriber implements EventSubscriberInte
         $redirect_to = $request_arr['protocol'] . str_replace('//', '/', $request_arr['host'] . '/' . rtrim($redirect_path, '/'));
 
         if (!empty($request_arr['query'])) {
-            unset($request_arr['query'][App::getConfig('webapp.locale.cookie.name', 'locale')]);
+            unset($request_arr['query'][Arr::get($this->config, 'locale.cookie.name', 'locale')]);
 
             $query = http_build_query($request_arr['query']);
 
@@ -222,7 +224,7 @@ class WebAppServiceEvents extends EventSubscriber implements EventSubscriberInte
         $prefix_diff = $this->getPrefixDiff($request_arr['path']);
         $segments = explode('/', $prefix_diff);
 
-        if (in_array($segments[0], App::getConfig('webapp.locale.valid', []))) { // Valid locale exists in request path
+        if (in_array($segments[0], Arr::get($this->config, 'locale.valid', []))) { // Valid locale exists in request path
 
             if ($segments[0] != $locale || $force === true) {
 
