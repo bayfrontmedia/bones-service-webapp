@@ -2,9 +2,9 @@
 
 namespace Bayfront\BonesService\WebApp\Filters;
 
+use Bayfront\ArrayHelpers\Arr;
 use Bayfront\Bones\Abstracts\FilterSubscriber;
 use Bayfront\Bones\Application\Services\Filters\FilterSubscription;
-use Bayfront\Bones\Application\Utilities\App;
 use Bayfront\Bones\Interfaces\FilterSubscriberInterface;
 use Bayfront\BonesService\WebApp\Utilities\VeilData;
 use Bayfront\BonesService\WebApp\WebAppService;
@@ -18,11 +18,13 @@ class WebAppServiceFilters extends FilterSubscriber implements FilterSubscriberI
 
     protected WebAppService $webAppService;
     protected Translate $translate;
+    private array $config;
 
-    public function __construct(WebAppService $webAppService, Translate $translate)
+    public function __construct(WebAppService $webAppService, Translate $translate, array $config = [])
     {
         $this->webAppService = $webAppService;
         $this->translate = $translate;
+        $this->config = $config;
     }
 
     /**
@@ -50,17 +52,17 @@ class WebAppServiceFilters extends FilterSubscriber implements FilterSubscriberI
     public function addLocaleToRoutes(string $prefix): string
     {
 
-        if (App::getConfig('webapp.locale.enabled') !== true) {
+        if (Arr::get($this->config, 'locale.enabled') !== true) {
             return $prefix;
         }
 
-        $cookie_name = App::getConfig('webapp.locale.cookie.name', 'locale');
+        $cookie_name = Arr::get($this->config, 'locale.cookie.name', 'locale');
 
-        if (!App::getConfig('webapp.locale.routes.redirect')) {
+        if (!Arr::get($this->config, 'locale.routes.redirect')) {
             return $prefix;
         }
 
-        $valid_locales = App::getConfig('webapp.locale.valid', []);
+        $valid_locales = Arr::get($this->config, 'locale.valid', []);
 
         // A valid locale in the URL takes precedence over the cookie, which may not yet be updated
         $path = trim((string)Request::getRequest('path'), '/');
@@ -188,9 +190,9 @@ class WebAppServiceFilters extends FilterSubscriber implements FilterSubscriberI
             'webapp' => [
                 'locale' => [
                     'current' => $this->translate->getLocale(),
-                    'valid' => App::getConfig('webapp.locale.valid', [])
+                    'valid' => Arr::get($this->config, 'locale.valid', [])
                 ],
-                'public' => App::getConfig('webapp.public', [])
+                'public' => Arr::get($this->config, 'public', [])
             ]
         ]);
 

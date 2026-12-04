@@ -16,6 +16,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.6.2] - 2026.12.01
 
+### Changed
+
+- Updated `WebAppService` to accept a `config` array in the constructor instead of relying on `App::getConfig()`
+  as was already documented ([#7](https://github.com/bayfrontmedia/bones-service-webapp/issues/7))
+
 ### Fixed
 
 - Fixed possible endless redirect loop when using `redirectTo` method in `WebAppServiceEvents`
