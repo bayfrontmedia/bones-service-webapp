@@ -14,6 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Fixed` for any bug fixes.
 - `Security` in case of vulnerabilities
 
+## [1.6.2] - 2026.12.01
+
+### Fixed
+
+- Fixed possible endless redirect loop when using `redirectTo` method in `WebAppServiceEvents`
+
 ## [1.6.1] - 2026.11.29
 
 ### Added

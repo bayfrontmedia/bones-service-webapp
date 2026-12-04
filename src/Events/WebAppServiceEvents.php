@@ -89,9 +89,7 @@ class WebAppServiceEvents extends EventSubscriber implements EventSubscriberInte
         if (Request::hasQuery($cookie_name)
             && in_array(Request::getQuery($cookie_name), $valid_locales)) {
 
-            if (Cookie::get($cookie_name) !== Request::getQuery($cookie_name)) {
-                $force = true;
-            }
+            $force = true; // Redirect to strip the query parameter (the redirected URL no longer contains it)
 
             Cookie::set($cookie_name, Request::getQuery($cookie_name), App::getConfig('webapp.locale.cookie.duration', 43200), App::getConfig('webapp.locale.cookie.path', '/'), App::getConfig('webapp.locale.cookie.domain', ''), App::getConfig('webapp.locale.cookie.secure', true), App::getConfig('webapp.locale.cookie.httponly', true), App::getConfig('webapp.locale.cookie.samesite', 'Lax'));
             $this->translate->setLocale(Request::getQuery($cookie_name));
@@ -102,7 +100,7 @@ class WebAppServiceEvents extends EventSubscriber implements EventSubscriberInte
 
             if (Cookie::get($cookie_name) !== $locale) {
 
-                $force = true;
+                // No forced redirect: the URL is already correct, and redirecting to itself would loop if cookies are rejected
 
                 Cookie::set($cookie_name, $locale, App::getConfig('webapp.locale.cookie.duration', 43200), App::getConfig('webapp.locale.cookie.path', '/'), App::getConfig('webapp.locale.cookie.domain', ''), App::getConfig('webapp.locale.cookie.secure', true), App::getConfig('webapp.locale.cookie.httponly', true), App::getConfig('webapp.locale.cookie.samesite', 'Lax'));
             }
@@ -154,13 +152,22 @@ class WebAppServiceEvents extends EventSubscriber implements EventSubscriberInte
     private function getPrefixDiff(string $path): string
     {
 
-        $prefix = App::getConfig('router.route_prefix', '/');
+        $prefix = trim((string)App::getConfig('router.route_prefix', '/'), '/');
+        $path = trim($path, '/');
 
-        if ($prefix == '' || $prefix == '/') {
-            return trim($path, '/');
+        if ($prefix == '') {
+            return $path;
         }
 
-        return trim(str_replace($prefix, '', $path), '/');
+        if ($path === $prefix) {
+            return '';
+        }
+
+        if (str_starts_with($path, $prefix . '/')) { // Only remove the leading prefix
+            return trim(substr($path, strlen($prefix)), '/');
+        }
+
+        return $path;
 
     }
 
@@ -178,7 +185,7 @@ class WebAppServiceEvents extends EventSubscriber implements EventSubscriberInte
         $redirect_to = $request_arr['protocol'] . str_replace('//', '/', $request_arr['host'] . '/' . rtrim($redirect_path, '/'));
 
         if (!empty($request_arr['query'])) {
-            unset($request_arr['query']['locale']);
+            unset($request_arr['query'][App::getConfig('webapp.locale.cookie.name', 'locale')]);
 
             $query = http_build_query($request_arr['query']);
 
@@ -191,7 +198,6 @@ class WebAppServiceEvents extends EventSubscriber implements EventSubscriberInte
         }
 
         $this->response->redirect($redirect_to);
-        exit;
 
     }
 
@@ -205,6 +211,11 @@ class WebAppServiceEvents extends EventSubscriber implements EventSubscriberInte
      */
     private function updateRouteWithLocale(string $locale, bool $force = false): void
     {
+
+        // Redirecting non-idempotent requests would drop the request body
+        if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'])) {
+            return;
+        }
 
         $request_arr = Request::getRequest();
 
