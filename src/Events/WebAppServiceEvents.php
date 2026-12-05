@@ -20,14 +20,16 @@ use JetBrains\PhpStorm\NoReturn;
 class WebAppServiceEvents extends EventSubscriber implements EventSubscriberInterface
 {
 
+    protected Request $request;
     protected WebAppService $webAppService;
     protected Router $router;
     protected Response $response;
     protected Translate $translate;
     private array $config;
 
-    public function __construct(WebAppService $webAppService, Translate $translate, array $config = [])
+    public function __construct(Request $request, WebAppService $webAppService, Translate $translate, array $config = [])
     {
+        $this->request = $request;
         $this->webAppService = $webAppService;
         $this->router = $webAppService->router;
         $this->response = $webAppService->response;
@@ -68,8 +70,8 @@ class WebAppServiceEvents extends EventSubscriber implements EventSubscriberInte
             return;
         }
 
-        $request_host = Request::getRequest('host');
-        $request_path = Request::getRequest('path');
+        $request_host = $this->request->getRequestPart($this->request::PART_HOST);
+        $request_path = $this->request->getRequestPart($this->request::PART_PATH);
 
         foreach (Arr::get($this->config, 'locale.routes.exclude.hosts', []) as $host) {
             if ($request_host == $host) {
@@ -88,13 +90,13 @@ class WebAppServiceEvents extends EventSubscriber implements EventSubscriberInte
 
         $force = false;
 
-        if (Request::hasQuery($cookie_name)
-            && in_array(Request::getQuery($cookie_name), $valid_locales)) {
+        if ($this->request->hasQuery($cookie_name)
+            && in_array($this->request->getQuery($cookie_name), $valid_locales)) {
 
             $force = true; // Redirect to strip the query parameter (the redirected URL no longer contains it)
 
-            Cookie::set($cookie_name, Request::getQuery($cookie_name), Arr::get($this->config, 'locale.cookie.duration', 43200), Arr::get($this->config, 'locale.cookie.path', '/'), Arr::get($this->config, 'locale.cookie.domain', ''), Arr::get($this->config, 'locale.cookie.secure', true), Arr::get($this->config, 'locale.cookie.httponly', true), Arr::get($this->config, 'locale.cookie.samesite', 'Lax'));
-            $this->translate->setLocale(Request::getQuery($cookie_name));
+            Cookie::set($cookie_name, $this->request->getQuery($cookie_name), Arr::get($this->config, 'locale.cookie.duration', 43200), Arr::get($this->config, 'locale.cookie.path', '/'), Arr::get($this->config, 'locale.cookie.domain', ''), Arr::get($this->config, 'locale.cookie.secure', true), Arr::get($this->config, 'locale.cookie.httponly', true), Arr::get($this->config, 'locale.cookie.samesite', 'Lax'));
+            $this->translate->setLocale($this->request->getQuery($cookie_name));
 
         } else if ($this->getLocaleFromUrl()) { // If exists in URL
 
@@ -132,9 +134,7 @@ class WebAppServiceEvents extends EventSubscriber implements EventSubscriberInte
     private function getLocaleFromUrl(): ?string
     {
 
-        $request_arr = Request::getRequest();
-
-        $prefix_diff = $this->getPrefixDiff($request_arr['path']);
+        $prefix_diff = $this->getPrefixDiff($this->request->getRequestPart($this->request::PART_PATH));
         $segments = explode('/', $prefix_diff);
 
         if (in_array($segments[0], Arr::get($this->config, 'locale.valid', []))) { // Valid locale exists in request path
@@ -184,17 +184,17 @@ class WebAppServiceEvents extends EventSubscriber implements EventSubscriberInte
     #[NoReturn] private function redirectTo(array $request_arr, string $redirect_path): void
     {
 
-        $redirect_to = $request_arr['protocol'] . str_replace('//', '/', $request_arr['host'] . '/' . rtrim($redirect_path, '/'));
+        $redirect_to = $request_arr[$this->request::PART_PROTOCOL] . str_replace('//', '/', $request_arr[$this->request::PART_HOST] . '/' . rtrim($redirect_path, '/'));
 
-        if (!empty($request_arr['query'])) {
-            unset($request_arr['query'][Arr::get($this->config, 'locale.cookie.name', 'locale')]);
+        if (!empty($request_arr[$this->request::PART_QUERY])) {
+            unset($request_arr[$this->request::PART_QUERY][Arr::get($this->config, 'locale.cookie.name', 'locale')]);
 
-            $query = http_build_query($request_arr['query']);
+            $query = http_build_query($request_arr[$this->request::PART_QUERY]);
 
             if ($query == '') {
                 $redirect_to .= '';
             } else {
-                $redirect_to .= '?' . http_build_query($request_arr['query']);
+                $redirect_to .= '?' . http_build_query($request_arr[$this->request::PART_QUERY]);
             }
 
         }
@@ -219,9 +219,9 @@ class WebAppServiceEvents extends EventSubscriber implements EventSubscriberInte
             return;
         }
 
-        $request_arr = Request::getRequest();
+        $request_arr = $this->request->getRequestParts();
 
-        $prefix_diff = $this->getPrefixDiff($request_arr['path']);
+        $prefix_diff = $this->getPrefixDiff($request_arr[$this->request::PART_PATH]);
         $segments = explode('/', $prefix_diff);
 
         if (in_array($segments[0], Arr::get($this->config, 'locale.valid', []))) { // Valid locale exists in request path

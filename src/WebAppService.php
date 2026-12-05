@@ -9,6 +9,7 @@ use Bayfront\Bones\Exceptions\ServiceException;
 use Bayfront\BonesService\WebApp\Events\WebAppServiceEvents;
 use Bayfront\BonesService\WebApp\Exceptions\WebAppServiceException;
 use Bayfront\BonesService\WebApp\Filters\WebAppServiceFilters;
+use Bayfront\HttpRequest\Request;
 use Bayfront\HttpResponse\Response;
 use Bayfront\RouteIt\Router;
 use Bayfront\Translation\Translate;
@@ -30,6 +31,7 @@ class WebAppService extends Service
      *
      * @param EventService $events
      * @param FilterService $filters
+     * @param Request $request
      * @param Response $response
      * @param Router $router
      * @param Translate $translate
@@ -38,7 +40,7 @@ class WebAppService extends Service
      * @throws WebAppServiceException
      */
 
-    public function __construct(EventService $events, FilterService $filters, Response $response, Router $router, Translate $translate, Veil $veil, array $config = [])
+    public function __construct(EventService $events, FilterService $filters, Request $request, Response $response, Router $router, Translate $translate, Veil $veil, array $config = [])
     {
         $this->events = $events;
         $this->filters = $filters;
@@ -52,7 +54,7 @@ class WebAppService extends Service
         // Enqueue events
 
         try {
-            $this->events->addSubscriptions(new WebAppServiceEvents($this, $translate, $config));
+            $this->events->addSubscriptions(new WebAppServiceEvents($request, $this, $translate, $config));
         } catch (ServiceException $e) {
             throw new WebAppServiceException('Unable to start WebAppService: ' . $e->getMessage(), $e->getCode(), $e->getPrevious());
         }
@@ -60,7 +62,7 @@ class WebAppService extends Service
         // Enqueue filters
 
         try {
-            $this->filters->addSubscriptions(new WebAppServiceFilters($this, $translate, $config));
+            $this->filters->addSubscriptions(new WebAppServiceFilters($request, $this, $translate, $config));
         } catch (ServiceException $e) {
             throw new WebAppServiceException('Unable to start WebAppService: ' . $e->getMessage(), $e->getCode(), $e->getPrevious());
         }

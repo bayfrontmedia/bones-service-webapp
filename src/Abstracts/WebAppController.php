@@ -13,11 +13,13 @@ use Bayfront\Veil\FileNotFoundException;
 abstract class WebAppController extends Controller implements WebAppControllerInterface
 {
 
+    protected Request $request;
     protected WebAppService $webAppService;
 
-    public function __construct(WebAppService $webAppService)
+    public function __construct(Request $request, WebAppService $webAppService)
     {
 
+        $this->request = $request;
         $this->webAppService = $webAppService;
 
         parent::__construct($this->webAppService->events); // Fires the bones.controller event
@@ -40,7 +42,7 @@ abstract class WebAppController extends Controller implements WebAppControllerIn
     public function getJsonBody(): array
     {
 
-        $body = json_decode(Request::getBody(), true);
+        $body = json_decode($this->request->getBody(), true);
 
         if (!$body || !is_array($body)) {
             return [];

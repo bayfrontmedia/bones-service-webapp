@@ -16,12 +16,14 @@ use Bayfront\Translation\TranslationException;
 class WebAppServiceFilters extends FilterSubscriber implements FilterSubscriberInterface
 {
 
+    protected Request $request;
     protected WebAppService $webAppService;
     protected Translate $translate;
     private array $config;
 
-    public function __construct(WebAppService $webAppService, Translate $translate, array $config = [])
+    public function __construct(Request $request, WebAppService $webAppService, Translate $translate, array $config = [])
     {
+        $this->request = $request;
         $this->webAppService = $webAppService;
         $this->translate = $translate;
         $this->config = $config;
@@ -65,7 +67,7 @@ class WebAppServiceFilters extends FilterSubscriber implements FilterSubscriberI
         $valid_locales = Arr::get($this->config, 'locale.valid', []);
 
         // A valid locale in the URL takes precedence over the cookie, which may not yet be updated
-        $path = trim((string)Request::getRequest('path'), '/');
+        $path = trim($this->request->getRequestPart($this->request::PART_PATH), '/');
         $trimmed_prefix = trim($prefix, '/');
 
         if ($trimmed_prefix !== '') {
