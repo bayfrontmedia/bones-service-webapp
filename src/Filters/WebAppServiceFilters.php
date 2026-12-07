@@ -6,10 +6,12 @@ use Bayfront\ArrayHelpers\Arr;
 use Bayfront\Bones\Abstracts\FilterSubscriber;
 use Bayfront\Bones\Application\Services\Filters\FilterSubscription;
 use Bayfront\Bones\Interfaces\FilterSubscriberInterface;
+use Bayfront\BonesService\WebApp\Exceptions\WebAppServiceException;
 use Bayfront\BonesService\WebApp\Utilities\VeilData;
 use Bayfront\BonesService\WebApp\WebAppService;
 use Bayfront\Cookies\Cookie;
 use Bayfront\HttpRequest\Request;
+use Bayfront\Translation\AdapterException;
 use Bayfront\Translation\Translate;
 use Bayfront\Translation\TranslationException;
 
@@ -135,6 +137,7 @@ class WebAppServiceFilters extends FilterSubscriber implements FilterSubscriberI
      *
      * @param string $body
      * @return string
+     * @throws WebAppServiceException
      */
 
     public function addTagSay(string $body): string
@@ -156,7 +159,11 @@ class WebAppServiceFilters extends FilterSubscriber implements FilterSubscriberI
 
                         // Keep original string if not found
 
-                        $body = str_replace($tag, $this->translate->get($use[1], [], $use[1]), $body);
+                        try {
+                            $body = str_replace($tag, $this->translate->get($use[1], [], $use[1]), $body);
+                        } catch (AdapterException $e) {
+                            throw new WebAppServiceException($e->getMessage(), $e->getCode(), $e);
+                        }
 
                     }
                 }

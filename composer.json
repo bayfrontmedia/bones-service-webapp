@@ -33,7 +33,7 @@
     "bayfrontmedia/php-http-request": "^4.0",
     "bayfrontmedia/route-it": "^4.0",
     "bayfrontmedia/simple-pdo": "^6.0",
-    "bayfrontmedia/translation": "^2.0",
+    "bayfrontmedia/translation": "^3.0",
     "bayfrontmedia/veil": "^2.1"
   },
   "autoload": {
