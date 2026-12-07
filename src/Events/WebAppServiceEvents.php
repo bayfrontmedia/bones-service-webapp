@@ -10,7 +10,10 @@ use Bayfront\Bones\Interfaces\EventSubscriberInterface;
 use Bayfront\BonesService\WebApp\WebAppService;
 use Bayfront\Cookies\Cookie;
 use Bayfront\HttpRequest\Request;
-use Bayfront\HttpResponse\InvalidStatusCodeException;
+use Bayfront\HttpResponse\Exceptions\HeadersSentException;
+use Bayfront\HttpResponse\Exceptions\InvalidHeaderException;
+use Bayfront\HttpResponse\Exceptions\InvalidStatusCodeException;
+use Bayfront\HttpResponse\Exceptions\ResponseSentException;
 use Bayfront\HttpResponse\Response;
 use Bayfront\RouteIt\DispatchException;
 use Bayfront\RouteIt\Router;
@@ -51,7 +54,10 @@ class WebAppServiceEvents extends EventSubscriber implements EventSubscriberInte
      * Set locale and redirect if needed.
      *
      * @return void
+     * @throws HeadersSentException
+     * @throws InvalidHeaderException
      * @throws InvalidStatusCodeException
+     * @throws ResponseSentException
      */
     public function processLocale(): void
     {
@@ -180,6 +186,9 @@ class WebAppServiceEvents extends EventSubscriber implements EventSubscriberInte
      * @param string $redirect_path
      * @return void
      * @throws InvalidStatusCodeException
+     * @throws HeadersSentException
+     * @throws InvalidHeaderException
+     * @throws ResponseSentException
      */
     #[NoReturn] private function redirectTo(array $request_arr, string $redirect_path): void
     {
@@ -209,7 +218,10 @@ class WebAppServiceEvents extends EventSubscriber implements EventSubscriberInte
      * @param string $locale
      * @param bool $force
      * @return void
+     * @throws HeadersSentException
+     * @throws InvalidHeaderException
      * @throws InvalidStatusCodeException
+     * @throws ResponseSentException
      */
     private function updateRouteWithLocale(string $locale, bool $force = false): void
     {

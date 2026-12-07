@@ -7,7 +7,7 @@ use Bayfront\BonesService\WebApp\Exceptions\WebAppServiceException;
 use Bayfront\BonesService\WebApp\Interfaces\WebAppControllerInterface;
 use Bayfront\BonesService\WebApp\WebAppService;
 use Bayfront\HttpRequest\Request;
-use Bayfront\HttpResponse\InvalidStatusCodeException;
+use Bayfront\HttpResponse\Exceptions\HttpResponseException;
 use Bayfront\Veil\FileNotFoundException;
 
 abstract class WebAppController extends Controller implements WebAppControllerInterface
@@ -79,7 +79,7 @@ abstract class WebAppController extends Controller implements WebAppControllerIn
 
             $this->webAppService->response->send();
 
-        } catch (FileNotFoundException|InvalidStatusCodeException $e) {
+        } catch (FileNotFoundException|HttpResponseException $e) {
             throw new WebAppServiceException($e->getMessage(), $e->getCode(), $e);
         }
 
