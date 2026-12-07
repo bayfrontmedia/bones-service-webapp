@@ -64,11 +64,11 @@ class VeilData
         return Arr::has(self::$data, $key);
     }
 
-    public const ACTION_CREATE = 'create';
-    public const ACTION_READ = 'read';
-    public const ACTION_LIST = 'list';
-    public const ACTION_EDIT = 'edit';
-    public const ACTION_DELETE = 'delete';
+    public const string ACTION_CREATE = 'create';
+    public const string ACTION_READ = 'read';
+    public const string ACTION_LIST = 'list';
+    public const string ACTION_EDIT = 'edit';
+    public const string ACTION_DELETE = 'delete';
 
     /**
      * Sanitize array.
