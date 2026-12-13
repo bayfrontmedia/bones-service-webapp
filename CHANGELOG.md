@@ -19,10 +19,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Added tests and static analysis, run with `composer test` and `composer analyse`
-- Added GitHub workflow to run tests for PHP versions `8.0` to `8.5`
+- Added GitHub workflow to run tests for PHP versions `8.2` to `8.5`
 
 ### Changed
 
+- Updated minimum required PHP version to `8.2`
 - Updated dependencies
 - Updated locale redirects to use a URL relative to the current host
 - Updated `processLocale` to resolve the route only after checking excluded hosts and paths
