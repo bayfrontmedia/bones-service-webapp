@@ -1,4 +1,4 @@
-<?php
+<?php /** @noinspection PhpPluralMixedCanBeReplacedWithArrayInspection */
 
 namespace Bayfront\BonesService\WebApp\Filters;
 
@@ -18,8 +18,14 @@ class WebAppServiceFilters extends FilterSubscriber implements FilterSubscriberI
 
     protected WebAppService $webAppService;
     protected Translate $translate;
+    /** @var array<mixed> */
     private array $config;
 
+    /**
+     * @param WebAppService $webAppService
+     * @param Translate $translate
+     * @param array<mixed> $config
+     */
     public function __construct(WebAppService $webAppService, Translate $translate, array $config = [])
     {
         $this->webAppService = $webAppService;
@@ -29,6 +35,7 @@ class WebAppServiceFilters extends FilterSubscriber implements FilterSubscriberI
 
     /**
      * @inheritDoc
+     * @return FilterSubscription[]
      */
     public function getSubscriptions(): array
     {
@@ -56,16 +63,18 @@ class WebAppServiceFilters extends FilterSubscriber implements FilterSubscriberI
             return $prefix;
         }
 
-        $cookie_name = Arr::get($this->config, 'locale.cookie.name', 'locale');
-
         if (!Arr::get($this->config, 'locale.routes.redirect')) {
             return $prefix;
         }
 
         $valid_locales = Arr::get($this->config, 'locale.valid', []);
 
+        if (!is_array($valid_locales)) {
+            return $prefix;
+        }
+
         // A valid locale in the URL takes precedence over the cookie, which may not yet be updated
-        $path = trim((string)Request::getRequest('path'), '/');
+        $path = trim(Request::getRequestParts()[Request::PART_PATH], '/');
         $trimmed_prefix = trim($prefix, '/');
 
         if ($trimmed_prefix !== '') {
@@ -78,15 +87,15 @@ class WebAppServiceFilters extends FilterSubscriber implements FilterSubscriberI
 
         $first_segment = explode('/', $path)[0];
 
-        if (in_array($first_segment, $valid_locales)) {
+        if (in_array($first_segment, $valid_locales, true)) {
             return rtrim($prefix, '/') . '/' . $first_segment . '/';
         }
 
-        if (Cookie::has($cookie_name)
-            && in_array(Cookie::get($cookie_name), $valid_locales)) {
+        $cookie_name = Arr::get($this->config, 'locale.cookie.name', 'locale');
+        $cookie_locale = Cookie::get(is_scalar($cookie_name) ? (string)$cookie_name : 'locale');
 
-            return rtrim($prefix, '/') . '/' . Cookie::get($cookie_name) . '/';
-
+        if (is_string($cookie_locale) && in_array($cookie_locale, $valid_locales, true)) {
+            return rtrim($prefix, '/') . '/' . $cookie_locale . '/';
         }
 
         return $prefix;
@@ -103,28 +112,17 @@ class WebAppServiceFilters extends FilterSubscriber implements FilterSubscriberI
     public function addTagRoute(string $body): string
     {
 
-        // @route
+        // Any word character, with periods only between them
 
-        preg_match_all("/@route:[\w.]+/", $body, $tags); // Any word character or period
+        $result = preg_replace_callback('/@route:(\w+(?:\.\w+)*)/', function (array $tag): string {
 
-        if (isset($tags[0]) && is_array($tags[0])) { // If a tag was found
+            // Keep original string if not found
 
-            foreach ($tags[0] as $tag) {
+            return $this->webAppService->router->getNamedRoute($tag[1], $tag[1]);
 
-                $use = explode(':', $tag, 2);
+        }, $body);
 
-                if (isset($use[1])) { // If valid @route syntax
-
-                    // Keep original string if not found
-
-                    $body = str_replace($tag, $this->webAppService->router->getNamedRoute($use[1], $use[1]), $body);
-
-                }
-            }
-
-        }
-
-        return $body;
+        return $result ?? $body;
 
     }
 
@@ -138,39 +136,29 @@ class WebAppServiceFilters extends FilterSubscriber implements FilterSubscriberI
     public function addTagSay(string $body): string
     {
 
-        // @say
+        // Any word character, with periods only between them
 
-        preg_match_all("/@say:[\w.]+/", $body, $tags); // Any word character or period
-
-        if (isset($tags[0]) && is_array($tags[0])) { // If a tag was found
+        $result = preg_replace_callback('/@say:(\w+(?:\.\w+)*)/', function (array $tag): string {
 
             try {
 
-                foreach ($tags[0] as $tag) {
+                // Keep original string if not found
 
-                    $use = explode(':', $tag, 2);
-
-                    if (isset($use[1])) { // If valid @say syntax
-
-                        // Keep original string if not found
-
-                        $body = str_replace($tag, $this->translate->get($use[1], [], $use[1]), $body);
-
-                    }
-                }
+                $translation = $this->translate->get($tag[1], [], $tag[1]);
 
             } catch (TranslationException) {
 
-                /*
-                 * No translation exists for this tag.
-                 * Do nothing.
-                 */
+                // Unable to read translation: keep the tag unchanged
+
+                return $tag[0];
 
             }
 
-        }
+            return is_string($translation) ? $translation : $tag[1];
 
-        return $body;
+        }, $body);
+
+        return $result ?? $body;
 
     }
 
@@ -181,8 +169,8 @@ class WebAppServiceFilters extends FilterSubscriber implements FilterSubscriberI
      * - webapp.locale.valid
      * - webapp.public (webapp.public config array)
      *
-     * @param array $data
-     * @return array
+     * @param array<mixed> $data
+     * @return array<mixed>
      */
     public function setWebAppData(array $data): array
     {

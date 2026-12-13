@@ -28,16 +28,24 @@ This functionality is skipped when any of the following exist:
 
 - The `webapp.locale.enabled` [config value](setup.md#configuration) is `false`
 - The host, path or route parameter matches anything defined in the `webapp.locale.routes.exclude` config array
+  (hosts and paths must match exactly)
 
-The locale is defined by the following, when the value exists in the `webapp.locale.valid` config array:
+The locale is defined by the first of the following which exists in the `webapp.locale.valid` config array:
 
-- A cookie with the name defined in `webapp.locale.cookie.name`
-- A URL query parameter with the name defined in `webapp.locale.cookie.name`
-- The first segment of the URL request path
+1. A URL query parameter with the name defined in `webapp.locale.cookie.name`
+2. The first segment of the URL request path
+3. A cookie with the name defined in `webapp.locale.cookie.name`
+4. The default locale of the `Translate` class
 
-Once the locale is determined, a cookie is set with a duration as defined in the `webapp.locale.cookie.duration` config value.
-If the `webapp.locale.routes.redirect` config value is `true` and the locale does not exist as the first segment of the
-URL request path, the requested page will be redirected with a `302` HTTP status.
+Once the locale is determined, a cookie is set using the `webapp.locale.cookie` config values.
+
+If the `webapp.locale.routes.redirect` config value is `true`, the requested page will be redirected
+with a `302` HTTP status to a URL relative to the current host when:
+
+- The locale does not exist as the first segment of the URL request path
+- The locale was defined by the URL query parameter, which is removed from the redirected URL
+
+`GET` and `HEAD` requests are the only requests which are redirected.
 
 **Parameters:**
 

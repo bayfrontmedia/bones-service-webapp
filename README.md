@@ -6,6 +6,7 @@ Web app service to be used with the [Bones](https://github.com/bayfrontmedia/bon
 - [Author](#author)
 - [Requirements](#requirements)
 - [Installation](#installation)
+- [Tests](#tests)
 - [Documentation](#documentation)
 
 ## License
@@ -21,13 +22,21 @@ This project is open source and available under the [MIT License](LICENSE).
 
 ## Requirements
 
-* PHP >= 8.0 (Tested up to `8.4`)
-* Bones >= 5.3
+- PHP `^8.0` (Tested up to `8.5`)
+- Bones >= 5.3
 
 ## Installation
 
-```
+```shell
 composer require bayfrontmedia/bones-service-webapp
+```
+
+## Tests
+
+```shell
+composer install
+composer test
+composer analyse
 ```
 
 ## Documentation

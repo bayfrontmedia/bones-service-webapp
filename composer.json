@@ -28,16 +28,30 @@
   "require": {
     "php": "^8.0",
     "bayfrontmedia/bones": "^5.3",
-    "bayfrontmedia/php-array-helpers": "^2.0",
-    "bayfrontmedia/php-cookies": "^2.0",
-    "bayfrontmedia/php-http-request": "^3.1",
-    "bayfrontmedia/route-it": "^3.1",
-    "bayfrontmedia/translation": "^2.0",
-    "bayfrontmedia/veil": "^2.1"
+    "bayfrontmedia/php-array-helpers": "^2.3",
+    "bayfrontmedia/php-cookies": "^2.2",
+    "bayfrontmedia/php-http-request": "^3.2",
+    "bayfrontmedia/route-it": "^3.3",
+    "bayfrontmedia/translation": "^2.1",
+    "bayfrontmedia/veil": "^2.3"
   },
   "autoload": {
     "psr-4": {
       "Bayfront\\BonesService\\WebApp\\": "src/"
     }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Bayfront\\BonesService\\WebApp\\Tests\\": "tests/"
+    }
+  },
+  "require-dev": {
+    "jetbrains/phpstorm-attributes": "^1.2",
+    "phpstan/phpstan": "^2.0",
+    "phpunit/phpunit": "^9.6"
+  },
+  "scripts": {
+    "analyse": "phpstan analyse",
+    "test": "phpunit"
   }
 }
