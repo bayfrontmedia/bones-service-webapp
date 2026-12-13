@@ -14,7 +14,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Fixed` for any bug fixes.
 - `Security` in case of vulnerabilities
 
-### [1.6.3] - 2026.12.01
+## [1.7.0] - 2026.12.13
+
+### Added
+
+- Added tests and static analysis, run with `composer test` and `composer analyse`
+- Added GitHub workflow to run tests for PHP versions `8.2` to `8.5`
+
+### Changed
+
+- Updated minimum required PHP version to `8.2`
+- Updated dependencies
+- Updated locale redirects to use a URL relative to the current host
+- Updated `processLocale` to resolve the route only after checking excluded hosts and paths
+- Updated documentation to be consistent with the code
+
+### Fixed
+
+- Fixed the `webapp.locale.cookie.http_only` and `webapp.locale.cookie.same_site` config values being ignored.
+  The undocumented `httponly` and `samesite` keys are no longer used, and should be renamed if used.
+- Fixed `@route:` and `@say:` template tags whose names begin with the name of another tag being replaced incorrectly
+- Fixed `@route:` and `@say:` template tags followed by a period not being replaced
+- Fixed all remaining `@say:` template tags being skipped when a translation is unable to be read
+- Fixed `TypeError` when a `@say:` template tag translation is not a string
+- Fixed deprecation notice when the `router.route_prefix` config value does not exist
+- Fixed `WebAppServiceException` thrown by the `WebAppService` constructor not containing the previous exception
+
+### Security
+
+- Updated `VeilData` sanitizing to escape `@route:` and `@say:` template tags so they are not processed
+
+## [1.6.3] - 2026.12.01
 
 ### Fixed
 

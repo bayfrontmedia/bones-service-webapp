@@ -1,4 +1,6 @@
-<?php /** @noinspection PhpUnused */
+<?php /** @noinspection PhpPluralMixedCanBeReplacedWithArrayInspection */
+
+/** @noinspection PhpUnused */
 
 namespace Bayfront\BonesService\WebApp\Utilities;
 
@@ -7,12 +9,19 @@ use Bayfront\ArrayHelpers\Arr;
 class VeilData
 {
 
+    public const ACTION_CREATE = 'create';
+    public const ACTION_READ = 'read';
+    public const ACTION_LIST = 'list';
+    public const ACTION_EDIT = 'edit';
+    public const ACTION_DELETE = 'delete';
+
+    /** @var array<mixed> */
     private static array $data = [];
 
     /**
      * Set data.
      *
-     * @param array $array
+     * @param array<mixed> $array
      * @return void
      */
     public static function set(array $array): void
@@ -24,7 +33,7 @@ class VeilData
      * Get entire data array.
      *
      * @param bool $sanitize
-     * @return array
+     * @return array<mixed>
      */
     public static function getData(bool $sanitize = true): array
     {
@@ -64,17 +73,11 @@ class VeilData
         return Arr::has(self::$data, $key);
     }
 
-    public const ACTION_CREATE = 'create';
-    public const ACTION_READ = 'read';
-    public const ACTION_LIST = 'list';
-    public const ACTION_EDIT = 'edit';
-    public const ACTION_DELETE = 'delete';
-
     /**
      * Sanitize array.
      *
-     * @param array $data
-     * @return array
+     * @param array<mixed> $data
+     * @return array<mixed>
      */
     private static function sanitizeArray(array $data): array
     {
@@ -84,11 +87,11 @@ class VeilData
         foreach ($data as $key => $value) {
 
             if (is_array($value)) {
-                $return[self::sanitizeString($key)] = self::sanitizeArray($value);
+                $return[self::sanitizeString((string)$key)] = self::sanitizeArray($value);
             } else if (is_string($value)) {
-                $return[self::sanitizeString($key)] = self::sanitizeString($value);
+                $return[self::sanitizeString((string)$key)] = self::sanitizeString($value);
             } else {
-                $return[self::sanitizeString($key)] = $value;
+                $return[self::sanitizeString((string)$key)] = $value;
             }
 
         }
@@ -100,12 +103,14 @@ class VeilData
     /**
      * Sanitize string.
      *
+     * The @route: and @say: template tags are also escaped so they are not processed.
+     *
      * @param string $data
      * @return string
      */
     private static function sanitizeString(string $data): string
     {
-        return str_replace('$', '&#36;', htmlentities($data, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+        return str_replace(['$', '@route:', '@say:'], ['&#36;', '&#64;route:', '&#64;say:'], htmlentities($data, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
     }
 
     /**

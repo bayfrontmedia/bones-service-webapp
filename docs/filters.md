@@ -22,6 +22,9 @@ service:
 
 Add locale to route prefix if enabled.
 
+The locale is added when the `webapp.locale.enabled` and `webapp.locale.routes.redirect` [config values](setup.md#configuration)
+are `true`. A valid locale in the URL request path takes precedence over the locale cookie.
+
 **Parameters:**
 
 - `$prefix` (string)
@@ -36,6 +39,9 @@ Add locale to route prefix if enabled.
 
 Add support for the `@route:` template tag which returns the URL of any named route.
 
+The route name may contain word characters, with periods only between them.
+If the named route does not exist, the tag is replaced with the route name.
+
 **Parameters:**
 
 - `$body` (string)
@@ -49,6 +55,9 @@ Add support for the `@route:` template tag which returns the URL of any named ro
 **Description:**
 
 Add support for the `@say:` template tag which returns the translation of a given string.
+
+The string may contain word characters, with periods only between them.
+If no string translation exists, the tag is replaced with the string.
 
 **Parameters:**
 

@@ -1,4 +1,6 @@
-<?php /** @noinspection PhpUnused */
+<?php /** @noinspection PhpPluralMixedCanBeReplacedWithArrayInspection */
+
+/** @noinspection PhpUnused */
 
 namespace Bayfront\BonesService\WebApp\Abstracts;
 
@@ -35,7 +37,7 @@ abstract class WebAppController extends Controller implements WebAppControllerIn
     /**
      * Get JSON body from request as array, or return empty array if not existing.
      *
-     * @return array
+     * @return array<mixed>
      */
     public function getJsonBody(): array
     {
@@ -53,14 +55,14 @@ abstract class WebAppController extends Controller implements WebAppControllerIn
     /**
      * Send web app response.
      *
-     * - Filters body using the webapp.response.body filter
      * - Filters data using the webapp.response.data filter
+     * - Filters body using the webapp.response.body filter
      * - Triggers the webapp.response event
      *
      * @param string $veil_file (Path to file from base path, excluding file extension)
-     * @param array $data (Data to pass to view)
+     * @param array<mixed> $data (Data to pass to view)
      * @param int $status_code (HTTP status code to send)
-     * @param array $headers (Key/value pairs of header values to send)
+     * @param array<string, string> $headers (Key/value pairs of header values to send)
      * @return void
      * @throws WebAppServiceException
      */
@@ -69,9 +71,13 @@ abstract class WebAppController extends Controller implements WebAppControllerIn
 
         try {
 
-            $body = $this->webAppService->filters->doFilter('webapp.response.body', $this->webAppService->veil->getView($veil_file, $this->webAppService->filters->doFilter('webapp.response.data', $data)));
+            $filtered_data = $this->webAppService->filters->doFilter('webapp.response.data', $data);
 
-            $this->webAppService->response->setStatusCode($status_code)->setHeaders($headers)->setBody($body);
+            $view = $this->webAppService->veil->getView($veil_file, is_array($filtered_data) ? $filtered_data : $data);
+
+            $body = $this->webAppService->filters->doFilter('webapp.response.body', $view);
+
+            $this->webAppService->response->setStatusCode($status_code)->setHeaders($headers)->setBody(is_scalar($body) ? (string)$body : $view);
 
             $this->webAppService->events->doEvent('webapp.response', $this->webAppService->response);
 

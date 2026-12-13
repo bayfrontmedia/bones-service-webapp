@@ -1,4 +1,6 @@
-<?php /** @noinspection PhpUnused */
+<?php /** @noinspection PhpPluralMixedCanBeReplacedWithArrayInspection */
+
+/** @noinspection PhpUnused */
 
 namespace Bayfront\BonesService\WebApp;
 
@@ -34,7 +36,7 @@ class WebAppService extends Service
      * @param Router $router
      * @param Translate $translate
      * @param Veil $veil
-     * @param array $config
+     * @param array<mixed> $config
      * @throws WebAppServiceException
      */
 
@@ -54,7 +56,7 @@ class WebAppService extends Service
         try {
             $this->events->addSubscriptions(new WebAppServiceEvents($this, $translate, $config));
         } catch (ServiceException $e) {
-            throw new WebAppServiceException('Unable to start WebAppService: ' . $e->getMessage(), $e->getCode(), $e->getPrevious());
+            throw new WebAppServiceException('Unable to start WebAppService: ' . $e->getMessage(), $e->getCode(), $e);
         }
 
         // Enqueue filters
@@ -62,7 +64,7 @@ class WebAppService extends Service
         try {
             $this->filters->addSubscriptions(new WebAppServiceFilters($this, $translate, $config));
         } catch (ServiceException $e) {
-            throw new WebAppServiceException('Unable to start WebAppService: ' . $e->getMessage(), $e->getCode(), $e->getPrevious());
+            throw new WebAppServiceException('Unable to start WebAppService: ' . $e->getMessage(), $e->getCode(), $e);
         }
 
         $this->events->doEvent('webapp.start', $this);

@@ -4,7 +4,7 @@ Any controller used by the web app service must extend `Bayfront\BonesService\We
 which implements a `Bayfront\BonesService\WebApp\Interfaces\WebAppControllerInterface`.
 
 The interface requires only one method, `isPrivate`, which returns a boolean value.
-its value determines which of the web app controller events are executed.
+Its value determines which of the web app controller events are executed.
 
 The [WebAppService class](webappservice-class.md) is available within the controller as `$this->webAppService`.
 
@@ -33,8 +33,8 @@ Get JSON body from request as array, or return empty array if not existing.
 
 Send web app response.
 
-- Filters body using the `webapp.response.body` [filter](filters.md)
 - Filters data using the `webapp.response.data` [filter](filters.md)
+- Filters body using the `webapp.response.body` [filter](filters.md)
 - Triggers the `webapp.response` [event](events.md)
 
 **Parameters:**

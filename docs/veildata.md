@@ -86,6 +86,9 @@ Checks if data key exists and not null using "dot" notation.
 
 Sanitize strings and arrays for output to a Veil template.
 
+Strings are escaped using `htmlentities`. In addition, `$` and the `@route:` and `@say:` [template tags](filters.md)
+are escaped so they are not processed.
+
 **Parameters:**
 
 - `$data` (mixed)

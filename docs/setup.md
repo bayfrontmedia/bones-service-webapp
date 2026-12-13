@@ -62,12 +62,12 @@ return [
             ]
         ]
     ],
-    'public' => [ // Added to Veil data array with key of "webapp"
+    'public' => [ // Added to Veil data array with key of "webapp.public"
     ]
 ];
 ```
 
-The entire `public` configuration array is available within the Veil data array with key of `webapp`.
+The entire `public` configuration array is available within the Veil data array with key of `webapp.public`.
 This is helpful for any data which should automatically be available from within Veil views, such as brand information,
 third-party URL's, etc.
 
